@@ -1,5 +1,4 @@
-
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 
 export interface Producto {
   id: number;
@@ -7,6 +6,7 @@ export interface Producto {
   precio: number;
   categoria: string;
   unidad: string;
+  imagen: string;
   cantidadSeleccionada: number;
   paso: number;
 }
@@ -16,67 +16,55 @@ export interface ProductoCarrito {
   cantidad: number;
 }
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class CarritoService {
+  private readonly items = signal<ProductoCarrito[]>([]);
 
-  carrito: ProductoCarrito[] = [];
+  get carrito(): ProductoCarrito[] {
+    return this.items();
+  }
 
   agregar(producto: Producto, cantidad: number): void {
     if (cantidad <= 0) return;
-
-    const existente = this.carrito.find(
-      item => item.producto.id === producto.id
-    );
-
-    if (existente) {
-      existente.cantidad += cantidad;
+    if (this.cantidadDe(producto.id)) {
+      this.cambiarCantidad(producto.id, cantidad);
     } else {
-      this.carrito.push({ producto, cantidad });
+      this.items.update((items) => [...items, { producto, cantidad }]);
     }
   }
 
   quitar(id: number): void {
-    this.carrito = this.carrito.filter(
-      item => item.producto.id !== id
-    );
+    this.items.update((items) => items.filter((item) => item.producto.id !== id));
   }
 
   cambiarCantidad(id: number, cambio: number): void {
-    const item = this.carrito.find(
-      item => item.producto.id === id
+    this.items.update((items) =>
+      items
+        .map((item) => (item.producto.id === id ? { ...item, cantidad: item.cantidad + cambio } : item))
+        .filter((item) => item.cantidad > 0),
     );
+  }
 
-    if (!item) return;
-
-    item.cantidad += cambio;
-
-    if (item.cantidad <= 0) {
-      this.quitar(id);
-    }
+  actualizarProductos(productos: Producto[]): void {
+    const porId = new Map(productos.map((producto) => [producto.id, producto]));
+    this.items.update((items) =>
+      items.map((item) => ({ ...item, producto: porId.get(item.producto.id) ?? item.producto })),
+    );
   }
 
   cantidadDe(id: number): number {
-    return this.carrito.find(
-      item => item.producto.id === id
-    )?.cantidad ?? 0;
+    return this.carrito.find((item) => item.producto.id === id)?.cantidad ?? 0;
   }
 
   get totalProductos(): number {
-    return this.carrito.reduce(
-      (total, item) => total + item.cantidad, 0
-    );
+    return this.carrito.reduce((total, item) => total + item.cantidad, 0);
   }
 
   get totalCarrito(): number {
-    return this.carrito.reduce(
-      (total, item) =>
-        total + item.producto.precio * item.cantidad, 0
-    );
+    return this.carrito.reduce((total, item) => total + item.producto.precio * item.cantidad, 0);
   }
 
   vaciar(): void {
-    this.carrito = [];
+    this.items.set([]);
   }
 }

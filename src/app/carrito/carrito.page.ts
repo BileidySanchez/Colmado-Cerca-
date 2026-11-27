@@ -1,5 +1,4 @@
-
-import { Component } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   IonContent,
@@ -12,9 +11,10 @@ import {
   IonCard,
   IonCardContent,
   IonCardHeader,
-  IonCardTitle
+  IonCardTitle,
 } from '@ionic/angular';
 
+import { CabeceraComponent } from '../cabecera.component';
 import { CarritoService } from '../services/carrito';
 
 @Component({
@@ -23,6 +23,7 @@ import { CarritoService } from '../services/carrito';
   styleUrls: ['./carrito.page.scss'],
   standalone: true,
   imports: [
+    CabeceraComponent,
     RouterLink,
     IonContent,
     IonList,
@@ -34,19 +35,25 @@ import { CarritoService } from '../services/carrito';
     IonCard,
     IonCardContent,
     IonCardHeader,
-    IonCardTitle
-  ]
+    IonCardTitle,
+  ],
 })
 export class CarritoPage {
+  readonly aviso = signal('');
 
-  constructor(public carritoService: CarritoService) {}
+  readonly carritoService = inject(CarritoService);
+
+  ionViewWillEnter(): void {
+    this.aviso.set('');
+  }
 
   cambiarCantidad(id: number, cambio: number): void {
     this.carritoService.cambiarCantidad(id, cambio);
   }
 
-  eliminarProducto(id: number): void {
+  eliminarProducto(id: number, nombre: string): void {
     this.carritoService.quitar(id);
+    this.aviso.set(`Se eliminó «${nombre}» del carrito.`);
   }
 
   get subtotal(): number {

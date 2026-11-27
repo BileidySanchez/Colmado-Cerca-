@@ -1,150 +1,143 @@
-
-import { Component } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import type { OnInit } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { IonContent } from '@ionic/angular';
-import { Router } from '@angular/router';
-
+import { RouterLink } from '@angular/router';
 import {
-  CarritoService,
-  Producto
-} from '../services/carrito';
+  ActionSheetController,
+  IonContent,
+  IonIcon,
+  IonModal,
+  IonRefresher,
+  IonRefresherContent,
+} from '@ionic/angular';
+import type { RefresherCustomEvent } from '@ionic/angular';
+import {
+  addCircleOutline,
+  arrowDownOutline,
+  ellipsisHorizontal,
+  expandOutline,
+  imageOutline,
+  refreshOutline,
+} from 'ionicons/icons';
+import { firstValueFrom } from 'rxjs';
+
+import { CabeceraComponent } from '../cabecera.component';
+import { PulsacionLargaDirective } from '../gestos/pulsacion-larga.directive';
+import { VisorFotoComponent } from '../gestos/visor-foto.component';
+import { CarritoService } from '../services/carrito';
+import type { Producto } from '../services/carrito';
+
+type FichaCatalogo = Omit<Producto, 'cantidadSeleccionada'>;
 
 @Component({
   selector: 'app-catalogo',
   templateUrl: './catalogo.page.html',
   styleUrls: ['./catalogo.page.scss'],
-  standalone: true,
   imports: [
     FormsModule,
-    IonContent
+    RouterLink,
+    IonContent,
+    IonIcon,
+    IonModal,
+    IonRefresher,
+    IonRefresherContent,
+    CabeceraComponent,
+    PulsacionLargaDirective,
+    VisorFotoComponent,
   ],
 })
-export class CatalogoPage {
+export class CatalogoPage implements OnInit {
+  readonly carritoService = inject(CarritoService);
+  private readonly http = inject(HttpClient);
+  private readonly hoja = inject(ActionSheetController);
+  private cargaActual?: Promise<void>;
+  private opcionesAbiertas = false;
 
-  constructor(
-    public carritoService: CarritoService,
-    private router: Router
-  ) {}
+  readonly iconos = {
+    actualizar: refreshOutline,
+    bajar: arrowDownOutline,
+    opciones: ellipsisHorizontal,
+    ampliar: expandOutline,
+  };
+  readonly busqueda = signal('');
+  readonly categoria = signal('Todos');
+  readonly categorias = ['Todos', 'Alimentos', 'Bebidas'];
+  readonly productos = signal<Producto[]>([]);
+  readonly cargando = signal(true);
+  readonly aviso = signal('');
+  readonly errorCarga = signal(false);
+  readonly foto = signal<Producto | null>(null);
+  readonly productosFiltrados = computed(() => {
+    const texto = this.busqueda().trim().toLowerCase();
+    return this.productos().filter(
+      (producto) =>
+        producto.nombre.toLowerCase().includes(texto) &&
+        (this.categoria() === 'Todos' || producto.categoria === this.categoria()),
+    );
+  });
 
-  busqueda = '';
-  categoria = 'Todos';
+  ngOnInit(): void {
+    void this.recargar();
+  }
 
-  productos: Producto[] = [
-    {
-      id: 1,
-      nombre: 'Arroz selecto',
-      precio: 45,
-      categoria: 'Alimentos',
-      unidad: 'lb',
-      cantidadSeleccionada: 1,
-      paso: 1
-    },
-    {
-      id: 2,
-      nombre: 'Leche entera',
-      precio: 80,
-      categoria: 'Bebidas',
-      unidad: 'litro',
-      cantidadSeleccionada: 1,
-      paso: 1
-    },
-    {
-      id: 3,
-      nombre: 'Habichuelas rojas',
-      precio: 65,
-      categoria: 'Alimentos',
-      unidad: 'lb',
-      cantidadSeleccionada: 1,
-      paso: 1
-    },
-    {
-      id: 4,
-      nombre: 'Jugo de naranja',
-      precio: 95,
-      categoria: 'Bebidas',
-      unidad: 'litro',
-      cantidadSeleccionada: 1,
-      paso: 1
-    },
-    {
-      id: 5,
-      nombre: 'Huevos',
-      precio: 10,
-      categoria: 'Alimentos',
-      unidad: 'unidad',
-      cantidadSeleccionada: 1,
-      paso: 1
-    },
-    {
-      id: 6,
-      nombre: 'Azúcar crema',
-      precio: 38,
-      categoria: 'Alimentos',
-      unidad: 'lb',
-      cantidadSeleccionada: 1,
-      paso: 1
+  async recargar(evento?: RefresherCustomEvent, manual = false): Promise<void> {
+    try {
+      this.cargaActual ??= this.leerCatalogo().finally(() => {
+        this.cargaActual = undefined;
+      });
+      await this.cargaActual;
+      if ((evento || manual) && !this.errorCarga()) this.aviso.set('Catálogo actualizado.');
+    } finally {
+      evento?.detail.complete();
     }
-  ];
+  }
 
-  productosFiltrados = [...this.productos];
-
-  filtrarProductos(): void {
-    this.productosFiltrados = this.productos.filter(producto => {
-
-      const coincideNombre = producto.nombre
-        .toLowerCase()
-        .includes(this.busqueda.toLowerCase());
-
-      const coincideCategoria =
-        this.categoria === 'Todos' ||
-        producto.categoria === this.categoria;
-
-      return coincideNombre && coincideCategoria;
-    });
+  private async leerCatalogo(): Promise<void> {
+    this.cargando.set(true);
+    this.errorCarga.set(false);
+    this.aviso.set('');
+    try {
+      const datos = await firstValueFrom(this.http.get<FichaCatalogo[]>('assets/catalogo.json', { cache: 'no-store' }));
+      const anteriores = new Map(this.productos().map((p) => [p.id, p.cantidadSeleccionada]));
+      const productos = datos.map((p) => ({ ...p, cantidadSeleccionada: anteriores.get(p.id) ?? p.paso }));
+      this.productos.set(productos);
+      this.carritoService.actualizarProductos(productos);
+    } catch {
+      this.errorCarga.set(true);
+      this.aviso.set('No se pudo actualizar el catálogo. Toca Actualizar para reintentar.');
+    } finally {
+      this.cargando.set(false);
+    }
   }
 
   cambiarCantidad(producto: Producto, cambio: number): void {
-    const nuevaCantidad =
-      producto.cantidadSeleccionada + cambio;
-
-    if (nuevaCantidad >= 0) {
-      producto.cantidadSeleccionada = nuevaCantidad;
-    }
+    producto.cantidadSeleccionada = Math.max(0, producto.cantidadSeleccionada + cambio);
   }
 
   agregarAlCarrito(producto: Producto): void {
-    this.carritoService.agregar(
-      producto,
-      producto.cantidadSeleccionada
-    );
-
-    producto.cantidadSeleccionada = 1;
+    this.carritoService.agregar(producto, producto.cantidadSeleccionada);
+    producto.cantidadSeleccionada = producto.paso;
   }
 
-  quitarDelCarrito(producto: Producto): void {
-    this.carritoService.quitar(producto.id);
+  async abrirOpciones(producto: Producto): Promise<void> {
+    if (this.opcionesAbiertas) return;
+    this.opcionesAbiertas = true;
+    try {
+      const menu = await this.hoja.create({
+        header: producto.nombre,
+        buttons: [
+          { text: 'Agregar una unidad al carrito', icon: addCircleOutline, role: 'agregar' },
+          { text: 'Ampliar imagen', icon: imageOutline, role: 'foto' },
+          { text: 'Cancelar', role: 'cancel' },
+        ],
+      });
+      await menu.present();
+      const { role } = await menu.onDidDismiss();
+      if (role === 'agregar') this.carritoService.agregar(producto, producto.paso);
+      if (role === 'foto') this.foto.set(producto);
+    } finally {
+      this.opcionesAbiertas = false;
+    }
   }
-
-  cantidadEnCarrito(producto: Producto): number {
-    return this.carritoService.cantidadDe(producto.id);
-  }
-
-  get totalProductos(): number {
-    return this.carritoService.totalProductos;
-  }
-
-  get totalCarrito(): number {
-    return this.carritoService.totalCarrito;
-  }
-
-  // Ir al carrito
-  irAlCarrito(): void {
-    this.router.navigateByUrl('/carrito');
-  }
-
-  // Regresar al login
-  irAlLogin(): void {
-    this.router.navigateByUrl('/home');
-  }
-
 }

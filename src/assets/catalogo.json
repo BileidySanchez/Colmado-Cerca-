@@ -1,0 +1,56 @@
+[
+  {
+    "id": 1,
+    "nombre": "Arroz selecto",
+    "precio": 45,
+    "categoria": "Alimentos",
+    "unidad": "lb",
+    "paso": 1,
+    "imagen": "assets/productos/arroz.webp"
+  },
+  {
+    "id": 2,
+    "nombre": "Leche entera",
+    "precio": 80,
+    "categoria": "Bebidas",
+    "unidad": "litro",
+    "paso": 1,
+    "imagen": "assets/productos/leche.webp"
+  },
+  {
+    "id": 3,
+    "nombre": "Habichuelas rojas",
+    "precio": 65,
+    "categoria": "Alimentos",
+    "unidad": "lb",
+    "paso": 1,
+    "imagen": "assets/productos/habichuelas.webp"
+  },
+  {
+    "id": 4,
+    "nombre": "Jugo de naranja",
+    "precio": 95,
+    "categoria": "Bebidas",
+    "unidad": "litro",
+    "paso": 1,
+    "imagen": "assets/productos/jugo.webp"
+  },
+  {
+    "id": 5,
+    "nombre": "Huevos",
+    "precio": 10,
+    "categoria": "Alimentos",
+    "unidad": "unidad",
+    "paso": 1,
+    "imagen": "assets/productos/huevos.webp"
+  },
+  {
+    "id": 6,
+    "nombre": "Azúcar crema",
+    "precio": 38,
+    "categoria": "Alimentos",
+    "unidad": "lb",
+    "paso": 1,
+    "imagen": "assets/productos/azucar.webp"
+  }
+]

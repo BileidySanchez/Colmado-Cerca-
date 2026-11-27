@@ -5,24 +5,13 @@ ion-content {
 
 .cart-container {
   width: 100%;
-  max-width: 350px;
+  max-width: 640px;
   margin: 0 auto;
-  padding: 18px 0 30px;
+  padding: 20px 18px 32px;
   color: #252a30;
   box-sizing: border-box;
 }
 
-.top-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 25px;
-  font-size: 11px;
-
-  strong {
-    font-size: 11px;
-  }
-}
 
 .back-button {
   border: none;
@@ -174,8 +163,7 @@ ion-item-options {
   }
 }
 
-.bottom-nav {
-  margin-top: 25px;
-  font-size: 14px;
-  color: #555;
-}
+
+.ayuda-gesto { color: #4c6053; font-size: 14px; }
+.aviso:not(:empty) { margin-bottom: 12px; padding: 10px 12px; border-radius: 8px; color: #1d4b33; background: #e3f0e5; font-size: 14px; }
+ion-item-sliding { border-radius: 10px; }

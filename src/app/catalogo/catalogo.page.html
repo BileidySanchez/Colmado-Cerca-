@@ -1,174 +1,140 @@
-
-<ion-content [fullscreen]="true">
+<app-cabecera [mostrarCarrito]="true"></app-cabecera>
+<ion-content>
+  <ion-refresher slot="fixed" (ionRefresh)="recargar($event)">
+    <ion-refresher-content
+      [pullingIcon]="iconos.bajar"
+      pullingText="Suelta para actualizar"
+      refreshingSpinner="crescent"
+      refreshingText="Actualizando catálogo…"
+    ></ion-refresher-content>
+  </ion-refresher>
 
   <div class="catalog-container">
-
-    <header class="top-header">
-      <span>9:41</span>
-      <strong>COLMADO CERCA</strong>
-      <span></span>
-    </header>
-
-    <button class="back-button" (click)="irAlLogin()">
-      ← Volver al inicio
-    </button>
-
-    <section class="heading">
-      <h1>¿Qué necesitas hoy?</h1>
-    </section>
-
+    <a class="back-button" routerLink="/home">← Volver al inicio</a>
+    <section class="heading"><h1>¿Qué necesitas hoy?</h1></section>
     <div class="search-box">
-      <label>Buscar productos</label>
-
-      <input
-        type="text"
-        placeholder="Arroz, leche, café..."
-        [(ngModel)]="busqueda"
-        (ngModelChange)="filtrarProductos()"
-      />
+      <label for="buscar">Buscar productos</label>
+      <input id="buscar" type="search" placeholder="Arroz, leche, café…" [(ngModel)]="busqueda" />
     </div>
-
-    <nav class="categories">
-
+    <div class="barra-catalogo">
+      <nav class="categories" aria-label="Categorías">
+        @for (opcion of categorias; track opcion) {
+        <button
+          type="button"
+          [class.active]="categoria() === opcion"
+          [attr.aria-pressed]="categoria() === opcion"
+          (click)="categoria.set(opcion)"
+        >
+          {{ opcion }}
+        </button>
+        }
+      </nav>
       <button
-        [class.active]="categoria === 'Todos'"
-        (click)="categoria = 'Todos'; filtrarProductos()">
-        Todos
+        type="button"
+        class="icon-button"
+        aria-label="Actualizar catálogo"
+        title="Actualizar catálogo"
+        [disabled]="cargando()"
+        (click)="recargar(undefined, true)"
+      >
+        <ion-icon [icon]="iconos.actualizar" aria-hidden="true"></ion-icon>
       </button>
+    </div>
+    <div role="status" aria-live="polite" class="estado" [class.error]="errorCarga()">{{ aviso() }}</div>
 
-      <span>/</span>
-
-      <button
-        [class.active]="categoria === 'Alimentos'"
-        (click)="categoria = 'Alimentos'; filtrarProductos()">
-        Alimentos
-      </button>
-
-      <span>/</span>
-
-      <button
-        [class.active]="categoria === 'Bebidas'"
-        (click)="categoria = 'Bebidas'; filtrarProductos()">
-        Bebidas
-      </button>
-
-    </nav>
-
-    <section class="product-list">
-
-      @for (producto of productosFiltrados; track producto.id) {
-
-        <article class="product-card">
-
-          <h2>{{ producto.nombre }}</h2>
-
-          <p class="product-price">
-            RD$ {{ producto.precio.toFixed(2) }} / {{ producto.unidad }}
-          </p>
-
-          <div class="quantity-selector">
-
-            <span>Cantidad ({{ producto.unidad }})</span>
-
-            <div class="quantity-controls">
-
-              <button
-                (click)="cambiarCantidad(producto, -producto.paso)"
-                [disabled]="producto.cantidadSeleccionada === 0">
-                −
-              </button>
-
-              <strong>{{ producto.cantidadSeleccionada }}</strong>
-
-              <button
-                (click)="cambiarCantidad(producto, producto.paso)">
-                +
-              </button>
-
-            </div>
-
-          </div>
-
+    <section class="product-list" aria-label="Productos">
+      @for (producto of productosFiltrados(); track producto.id) {
+      <article class="product-card" (appPulsacionLarga)="abrirOpciones(producto)">
+        <div class="ficha">
           <button
-            class="add-button"
-            [disabled]="producto.cantidadSeleccionada === 0"
-            (click)="agregarAlCarrito(producto)">
-            Agregar al carrito
+            type="button"
+            class="foto-producto"
+            data-foto
+            [attr.aria-label]="'Ver imagen de ' + producto.nombre"
+            (click)="foto.set(producto)"
+          >
+            <img [src]="producto.imagen" [alt]="producto.nombre" draggable="false" />
+            <ion-icon [icon]="iconos.ampliar" aria-hidden="true"></ion-icon>
           </button>
-
-          @if (cantidadEnCarrito(producto) > 0) {
-
-            <div class="cart-info">
-
-              <p>
-                En el carrito:
-                <strong>
-                  {{ cantidadEnCarrito(producto) }}
-                  {{ producto.unidad }}
-                </strong>
-              </p>
-
-              <p>
-                Subtotal:
-                <strong>
-                  RD$ {{ (cantidadEnCarrito(producto) * producto.precio).toFixed(2) }}
-                </strong>
-              </p>
-
-              <button
-                class="remove-button"
-                (click)="quitarDelCarrito(producto)">
-                Eliminar del carrito
-              </button>
-
-            </div>
-
-          }
-
-        </article>
-
+          <div class="descripcion">
+            <h2>{{ producto.nombre }}</h2>
+            <p class="product-price">RD$ {{ producto.precio.toFixed(2) }} / {{ producto.unidad }}</p>
+          </div>
+          <button
+            type="button"
+            class="icon-button opciones"
+            (click)="abrirOpciones(producto)"
+            [attr.aria-label]="'Opciones de ' + producto.nombre"
+          >
+            <ion-icon [icon]="iconos.opciones" aria-hidden="true"></ion-icon>
+          </button>
+        </div>
+        <div class="quantity-selector">
+          <span>Cantidad ({{ producto.unidad }})</span>
+          <div class="quantity-controls">
+            <button
+              type="button"
+              aria-label="Reducir cantidad"
+              (click)="cambiarCantidad(producto, -producto.paso)"
+              [disabled]="producto.cantidadSeleccionada === 0"
+            >
+              −
+            </button>
+            <strong>{{ producto.cantidadSeleccionada }}</strong>
+            <button type="button" aria-label="Aumentar cantidad" (click)="cambiarCantidad(producto, producto.paso)">
+              +
+            </button>
+          </div>
+        </div>
+        <button
+          type="button"
+          class="add-button"
+          [disabled]="producto.cantidadSeleccionada === 0"
+          (click)="agregarAlCarrito(producto)"
+        >
+          Agregar al carrito
+        </button>
+        @if (carritoService.cantidadDe(producto.id); as cantidad) {
+        <div class="cart-info">
+          <p>En el carrito: <strong>{{ cantidad }} {{ producto.unidad }}</strong></p>
+          <p>Subtotal: <strong>RD$ {{ (cantidad * producto.precio).toFixed(2) }}</strong></p>
+          <button type="button" class="remove-button" (click)="carritoService.quitar(producto.id)">
+            Eliminar del carrito
+          </button>
+        </div>
+        }
+      </article>
+      } @empty {
+      <p class="empty-message">
+        {{ cargando() ? 'Cargando productos…' : errorCarga() ? '' : 'No encontramos productos.' }}
+      </p>
       }
-
-      @if (productosFiltrados.length === 0) {
-        <p class="empty-message">
-          No encontramos productos.
-        </p>
-      }
-
     </section>
 
     <section class="cart-summary">
-
       <h2>Mi carrito</h2>
-
-      <p>
-        Cantidad de productos:
-        <strong>{{ totalProductos }}</strong>
-      </p>
-
-      <p>
-        Total de la compra:
-        <strong>RD$ {{ totalCarrito.toFixed(2) }}</strong>
-      </p>
-
-      @if (totalProductos === 0) {
-        <p class="empty-cart">
-          Tu carrito está vacío.
-        </p>
+      <p>Cantidad de productos: <strong>{{ carritoService.totalProductos }}</strong></p>
+      <p>Total de la compra: <strong>RD$ {{ carritoService.totalCarrito.toFixed(2) }}</strong></p>
+      @if (carritoService.totalProductos === 0) {
+      <p>Tu carrito está vacío.</p>
       }
-
     </section>
-
-    <button
-      class="cart-button"
-      (click)="irAlCarrito()">
-      Ver carrito · {{ totalProductos }} productos
+    <button type="button" class="cart-button" routerLink="/carrito">
+      Ver carrito · {{ carritoService.totalProductos }} productos
     </button>
-
-    <footer class="bottom-nav">
-      Catálogo / Carrito / Mi cuenta
-    </footer>
-
   </div>
 
+  <ion-modal
+    #visor
+    class="visor-modal"
+    [isOpen]="foto() !== null"
+    (didDismiss)="foto.set(null)"
+    aria-labelledby="titulo-foto"
+  >
+    <ng-template>
+      @if (foto(); as producto) {
+      <app-visor-foto [producto]="producto" (cerrar)="visor.dismiss()"></app-visor-foto>
+      }
+    </ng-template>
+  </ion-modal>
 </ion-content>

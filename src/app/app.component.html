@@ -1,3 +1,30 @@
 <ion-app>
-  <ion-router-outlet></ion-router-outlet>
+  <ion-split-pane contentId="contenido" when="(min-width: 768px)">
+    <ion-menu menuId="principal" contentId="contenido" type="overlay" aria-label="Menú principal">
+      <ion-content>
+        <header class="menu-marca">
+          <ion-icon [icon]="tienda" aria-hidden="true"></ion-icon>
+          <h1>Colmado Cerca</h1>
+        </header>
+        <nav aria-label="Navegación principal">
+          <ion-list lines="none">
+            @for (enlace of enlaces; track enlace.ruta) {
+              <ion-menu-toggle menu="principal" [autoHide]="false">
+                <ion-item
+                  [routerLink]="enlace.ruta"
+                  routerLinkActive="activo"
+                  ariaCurrentWhenActive="page"
+                  [detail]="false"
+                >
+                  <ion-icon slot="start" [icon]="enlace.icono" aria-hidden="true"></ion-icon>
+                  {{ enlace.titulo }}
+                </ion-item>
+              </ion-menu-toggle>
+            }
+          </ion-list>
+        </nav>
+      </ion-content>
+    </ion-menu>
+    <ion-router-outlet id="contenido"></ion-router-outlet>
+  </ion-split-pane>
 </ion-app>
