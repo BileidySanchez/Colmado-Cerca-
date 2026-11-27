@@ -1,0 +1,7 @@
+{
+  "name": "colmado-cerca",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

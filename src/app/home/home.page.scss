@@ -1,0 +1,119 @@
+
+ion-content {
+  --background: #ffffff;
+}
+
+.welcome-page {
+  min-height: 100%;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 35px 24px;
+  box-sizing: border-box;
+  background: #ffffff;
+}
+
+.login-container {
+  width: 100%;
+  max-width: 420px;
+  color: #222222;
+  text-align: left;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 45px;
+
+  h3 {
+    font-size: 11px;
+    font-weight: 700;
+    margin: 0;
+    color: #222222;
+  }
+
+  .version {
+    font-size: 9px;
+    color: #555555;
+  }
+}
+
+.welcome-heading {
+  margin-bottom: 28px;
+
+  h1 {
+    font-size: 23px;
+    font-weight: 700;
+    color: #222222;
+    margin: 0 0 10px;
+  }
+
+  p {
+    font-size: 13px;
+    color: #555555;
+    margin: 0;
+  }
+}
+
+.form-group {
+  width: 100%;
+  border: 1px solid #dddddd;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  box-sizing: border-box;
+
+  label {
+    display: block;
+    font-size: 10px;
+    font-weight: 600;
+    color: #333333;
+    margin-bottom: 6px;
+  }
+
+  input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #222222;
+    font-size: 12px;
+    padding: 2px 0;
+  }
+}
+
+.forgot-link {
+  display: block;
+  font-size: 9px;
+  color: #555555;
+  margin: 12px 0 16px;
+  text-decoration: none;
+}
+
+.dark-button {
+  --background: #292929;
+  --background-hover: #444444;
+  --background-activated: #444444;
+  --color: #ffffff;
+  --border-radius: 5px;
+  --box-shadow: none;
+
+  height: 36px;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: none;
+  margin: 9px 0;
+}
+
+.create-account {
+  display: block;
+  border: none;
+  background: transparent;
+  color: #222222;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 0;
+  margin-top: 8px;
+  cursor: pointer;
+}

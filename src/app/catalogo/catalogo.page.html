@@ -1,0 +1,174 @@
+
+<ion-content [fullscreen]="true">
+
+  <div class="catalog-container">
+
+    <header class="top-header">
+      <span>9:41</span>
+      <strong>COLMADO CERCA</strong>
+      <span></span>
+    </header>
+
+    <button class="back-button" (click)="irAlLogin()">
+      ← Volver al inicio
+    </button>
+
+    <section class="heading">
+      <h1>¿Qué necesitas hoy?</h1>
+    </section>
+
+    <div class="search-box">
+      <label>Buscar productos</label>
+
+      <input
+        type="text"
+        placeholder="Arroz, leche, café..."
+        [(ngModel)]="busqueda"
+        (ngModelChange)="filtrarProductos()"
+      />
+    </div>
+
+    <nav class="categories">
+
+      <button
+        [class.active]="categoria === 'Todos'"
+        (click)="categoria = 'Todos'; filtrarProductos()">
+        Todos
+      </button>
+
+      <span>/</span>
+
+      <button
+        [class.active]="categoria === 'Alimentos'"
+        (click)="categoria = 'Alimentos'; filtrarProductos()">
+        Alimentos
+      </button>
+
+      <span>/</span>
+
+      <button
+        [class.active]="categoria === 'Bebidas'"
+        (click)="categoria = 'Bebidas'; filtrarProductos()">
+        Bebidas
+      </button>
+
+    </nav>
+
+    <section class="product-list">
+
+      @for (producto of productosFiltrados; track producto.id) {
+
+        <article class="product-card">
+
+          <h2>{{ producto.nombre }}</h2>
+
+          <p class="product-price">
+            RD$ {{ producto.precio.toFixed(2) }} / {{ producto.unidad }}
+          </p>
+
+          <div class="quantity-selector">
+
+            <span>Cantidad ({{ producto.unidad }})</span>
+
+            <div class="quantity-controls">
+
+              <button
+                (click)="cambiarCantidad(producto, -producto.paso)"
+                [disabled]="producto.cantidadSeleccionada === 0">
+                −
+              </button>
+
+              <strong>{{ producto.cantidadSeleccionada }}</strong>
+
+              <button
+                (click)="cambiarCantidad(producto, producto.paso)">
+                +
+              </button>
+
+            </div>
+
+          </div>
+
+          <button
+            class="add-button"
+            [disabled]="producto.cantidadSeleccionada === 0"
+            (click)="agregarAlCarrito(producto)">
+            Agregar al carrito
+          </button>
+
+          @if (cantidadEnCarrito(producto) > 0) {
+
+            <div class="cart-info">
+
+              <p>
+                En el carrito:
+                <strong>
+                  {{ cantidadEnCarrito(producto) }}
+                  {{ producto.unidad }}
+                </strong>
+              </p>
+
+              <p>
+                Subtotal:
+                <strong>
+                  RD$ {{ (cantidadEnCarrito(producto) * producto.precio).toFixed(2) }}
+                </strong>
+              </p>
+
+              <button
+                class="remove-button"
+                (click)="quitarDelCarrito(producto)">
+                Eliminar del carrito
+              </button>
+
+            </div>
+
+          }
+
+        </article>
+
+      }
+
+      @if (productosFiltrados.length === 0) {
+        <p class="empty-message">
+          No encontramos productos.
+        </p>
+      }
+
+    </section>
+
+    <section class="cart-summary">
+
+      <h2>Mi carrito</h2>
+
+      <p>
+        Cantidad de productos:
+        <strong>{{ totalProductos }}</strong>
+      </p>
+
+      <p>
+        Total de la compra:
+        <strong>RD$ {{ totalCarrito.toFixed(2) }}</strong>
+      </p>
+
+      @if (totalProductos === 0) {
+        <p class="empty-cart">
+          Tu carrito está vacío.
+        </p>
+      }
+
+    </section>
+
+    <button
+      class="cart-button"
+      (click)="irAlCarrito()">
+      Ver carrito · {{ totalProductos }} productos
+    </button>
+
+    <footer class="bottom-nav">
+      Catálogo / Carrito / Mi cuenta
+    </footer>
+
+  </div>
+
+</ion-content>

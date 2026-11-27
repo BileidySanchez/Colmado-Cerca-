@@ -1,0 +1,130 @@
+
+<ion-content [fullscreen]="true">
+
+  <div class="cart-container">
+
+    <header class="top-header">
+      <span>9:41</span>
+      <strong>COLMADO CERCA</strong>
+      <span></span>
+    </header>
+
+    <button class="back-button" routerLink="/catalogo">
+      ← Volver al catálogo
+    </button>
+
+    <section class="heading">
+      <h1>Mi carrito</h1>
+      <p>Revisa los productos que seleccionaste.</p>
+    </section>
+
+    @if (carritoService.carrito.length > 0) {
+
+      <ion-list lines="none">
+
+        @for (item of carritoService.carrito; track item.producto.id) {
+
+          <ion-item-sliding>
+
+            <ion-item>
+
+              <ion-label>
+                <h2>{{ item.producto.nombre }}</h2>
+
+                <p>
+                  RD$ {{ item.producto.precio.toFixed(2) }}
+                  / {{ item.producto.unidad }}
+                </p>
+
+                <p class="item-subtotal">
+                  Subtotal: RD$
+                  {{ (item.producto.precio * item.cantidad).toFixed(2) }}
+                </p>
+              </ion-label>
+
+              <div class="quantity-controls">
+
+                <button
+                  (click)="cambiarCantidad(item.producto.id, -1)">
+                  −
+                </button>
+
+                <strong>{{ item.cantidad }}</strong>
+
+                <button
+                  (click)="cambiarCantidad(item.producto.id, 1)">
+                  +
+                </button>
+
+              </div>
+
+            </ion-item>
+
+            <ion-item-options side="end">
+
+              <ion-item-option
+                color="danger"
+                expandable
+                (click)="eliminarProducto(item.producto.id)">
+                Eliminar
+              </ion-item-option>
+
+            </ion-item-options>
+
+          </ion-item-sliding>
+
+        }
+
+      </ion-list>
+
+      <ion-card class="summary-card">
+
+        <ion-card-header>
+          <ion-card-title>Resumen de compra</ion-card-title>
+        </ion-card-header>
+
+        <ion-card-content>
+
+          <div class="summary-row">
+            <span>Productos</span>
+            <strong>RD$ {{ subtotal.toFixed(2) }}</strong>
+          </div>
+
+          <div class="summary-row">
+            <span>Envío</span>
+            <strong>RD$ {{ envio.toFixed(2) }}</strong>
+          </div>
+
+          <div class="summary-row total-row">
+            <span>Total</span>
+            <strong>RD$ {{ total.toFixed(2) }}</strong>
+          </div>
+
+        </ion-card-content>
+
+      </ion-card>
+
+      <button class="checkout-button">
+        Continuar al pago
+      </button>
+
+    } @else {
+
+      <div class="empty-cart">
+        <h2>Tu carrito está vacío</h2>
+        <p>Agrega productos desde nuestro catálogo.</p>
+
+        <button routerLink="/catalogo">
+          Ir al catálogo
+        </button>
+      </div>
+
+    }
+
+    <footer class="bottom-nav">
+      Catálogo / Carrito / Mi cuenta
+    </footer>
+
+  </div>
+
+</ion-content>
