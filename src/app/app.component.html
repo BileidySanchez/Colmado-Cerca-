@@ -1,4 +1,21 @@
 <ion-app>
+  @let conectado = isOnline$ | async;
+
+  <div
+    class="network-status"
+    [class.offline]="conectado === false"
+    role="status"
+    aria-live="polite"
+  >
+    @if (conectado === false) {
+      <ion-icon name="cloud-offline-outline"></ion-icon>
+      <span>Sin conexión</span>
+    } @else {
+      <ion-icon name="cloud-done-outline"></ion-icon>
+      <span>En línea</span>
+    }
+  </div>
+
   <ion-split-pane contentId="contenido" when="(min-width: 768px)">
     <ion-menu menuId="principal" contentId="contenido" type="overlay" aria-label="Menú principal">
       <ion-content>
@@ -6,6 +23,7 @@
           <ion-icon [icon]="tienda" aria-hidden="true"></ion-icon>
           <h1>Colmado Cerca</h1>
         </header>
+
         <nav aria-label="Navegación principal">
           <ion-list lines="none">
             @for (enlace of enlaces; track enlace.ruta) {
@@ -25,6 +43,7 @@
         </nav>
       </ion-content>
     </ion-menu>
+
     <ion-router-outlet id="contenido"></ion-router-outlet>
   </ion-split-pane>
 </ion-app>
