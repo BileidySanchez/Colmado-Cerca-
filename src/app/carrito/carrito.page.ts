@@ -16,6 +16,7 @@ import {
 
 import { CabeceraComponent } from '../cabecera.component';
 import { CarritoService } from '../services/carrito';
+import { OfflineService } from '../services/offline.service';
 
 @Component({
   selector: 'app-carrito',
@@ -42,6 +43,22 @@ export class CarritoPage {
   readonly aviso = signal('');
 
   readonly carritoService = inject(CarritoService);
+  private readonly offlineService = inject(OfflineService);
+async guardarPedido(): Promise<void> {
+  const productos = this.carritoService.carrito.map((item) => ({
+    id: item.producto.id,
+    cantidad: item.cantidad,
+  }));
+
+  if (productos.length === 0) return;
+
+  try {
+    await this.offlineService.guardarPendiente(productos, this.total);
+    this.aviso.set('Pedido guardado en este dispositivo. Pendiente de envío.');
+  } catch {
+    this.aviso.set('No se pudo guardar el pedido. Intenta de nuevo.');
+  }
+}
 
   ionViewWillEnter(): void {
     this.aviso.set('');
