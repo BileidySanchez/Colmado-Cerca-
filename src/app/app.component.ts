@@ -1,3 +1,4 @@
+
 import { Component, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
@@ -20,6 +21,7 @@ import {
 } from 'ionicons/icons';
 
 import { NetworkService } from './services/network.service';
+import { SyncService } from './services/sync.service';
 
 @Component({
   selector: 'app-root',
@@ -42,6 +44,7 @@ import { NetworkService } from './services/network.service';
 })
 export class AppComponent {
   private readonly networkService = inject(NetworkService);
+  private readonly syncService = inject(SyncService);
 
   readonly isOnline$ = this.networkService.isOnline$;
 
@@ -54,6 +57,12 @@ export class AppComponent {
   ];
 
   constructor() {
-    void this.networkService.initializeNetworkListener();
+    void this.inicializarServicios();
+  }
+
+  // Primero detecta la conexión y después activa la sincronización.
+  private async inicializarServicios(): Promise<void> {
+    await this.networkService.initializeNetworkListener();
+    this.syncService.iniciarSincronizacion();
   }
 }
