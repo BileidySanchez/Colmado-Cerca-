@@ -1,6 +1,7 @@
 
 import { Component, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import type { BleDevice } from '@capgo/capacitor-bluetooth-low-energy';
 import {
   IonContent,
   IonList,
@@ -16,9 +17,13 @@ import {
 } from '@ionic/angular';
 
 import { CabeceraComponent } from '../cabecera.component';
+import { BluetoothService } from '../services/bluetooth.service';
+import type { ProductoCarrito } from '../services/carrito';
 import { CarritoService } from '../services/carrito';
-import { OfflineService } from '../services/offline.service';
 import { NetworkService } from '../services/network.service';
+import { OfflineService } from '../services/offline.service';
+import type { PedidoBluetooth } from '../services/pedido-bluetooth';
+import { crearPedidoBluetooth } from '../services/pedido-bluetooth';
 import { SyncService } from '../services/sync.service';
 
 @Component({
@@ -44,11 +49,61 @@ import { SyncService } from '../services/sync.service';
 })
 export class CarritoPage {
   readonly aviso = signal('');
+  readonly avisoBluetooth = signal('');
+  readonly ocupandoBluetooth = signal(false);
+  readonly receptoresBluetooth = signal<BleDevice[]>([]);
 
   readonly carritoService = inject(CarritoService);
+  private readonly bluetooth = inject(BluetoothService);
   private readonly offlineService = inject(OfflineService);
   private readonly networkService = inject(NetworkService);
   private readonly syncService = inject(SyncService);
+  private reintentoBluetooth?: { items: ProductoCarrito[]; pedido: PedidoBluetooth };
+
+  async buscarReceptoresBluetooth(): Promise<void> {
+    if (this.ocupandoBluetooth() || !this.carritoService.carrito.length) return;
+    this.ocupandoBluetooth.set(true);
+    this.receptoresBluetooth.set([]);
+    this.avisoBluetooth.set('Buscando receptores cercanos…');
+    try {
+      const receptores = await this.bluetooth.buscarReceptores();
+      this.receptoresBluetooth.set(receptores);
+      this.avisoBluetooth.set(
+        receptores.length
+          ? 'Selecciona el dispositivo que recibirá el pedido.'
+          : 'No se encontraron receptores. Activa la recepción en el otro dispositivo.',
+      );
+    } catch (error) {
+      this.avisoBluetooth.set(error instanceof Error ? error.message : String(error));
+    } finally {
+      this.ocupandoBluetooth.set(false);
+    }
+  }
+
+  async enviarPedidoBluetooth(receptor: BleDevice): Promise<void> {
+    if (this.ocupandoBluetooth() || !this.carritoService.carrito.length) return;
+    this.ocupandoBluetooth.set(true);
+    this.avisoBluetooth.set('Enviando el pedido y esperando confirmación…');
+    try {
+      const items = this.carritoService.carrito;
+      if (this.reintentoBluetooth?.items !== items) {
+        this.reintentoBluetooth = { items, pedido: crearPedidoBluetooth(items, this.envio, this.total) };
+      }
+      await this.bluetooth.enviarPedido(receptor.deviceId, this.reintentoBluetooth.pedido);
+      this.reintentoBluetooth = undefined;
+      this.avisoBluetooth.set('El receptor confirmó que recibió la lista completa del pedido.');
+      this.receptoresBluetooth.set([]);
+    } catch (error) {
+      this.avisoBluetooth.set(error instanceof Error ? error.message : String(error));
+    } finally {
+      this.ocupandoBluetooth.set(false);
+    }
+  }
+
+  nombreReceptor(receptor: BleDevice): string {
+    const sufijo = receptor.deviceId.slice(-5);
+    return `${receptor.name || 'Receptor Colmado Cerca'} (${sufijo})`;
+  }
 
   async guardarPedido(): Promise<void> {
     const productos = this.carritoService.carrito.map((item) => ({
