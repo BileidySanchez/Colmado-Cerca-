@@ -51,3 +51,23 @@ npm test
 ```
 
 Las pruebas de Playwright recorren la aplicación desde **Continuar como invitado** y reproducen los gestos con entradas táctiles de Chromium. Las pruebas unitarias comprueban también que una actualización fallida cierre el indicador y conserve el catálogo. [Pruebas de los gestos](e2e/app.spec.ts)
+
+## Enviar y recibir pedidos por Bluetooth en Android
+
+Instala la misma versión en dos dispositivos Android con Bluetooth LE. En ambos, activa Bluetooth y permite el acceso a dispositivos cercanos cuando Android lo solicite.
+
+1. En el equipo receptor, abre **☰ → Recibir pedidos** y pulsa **Activar recepción**. Deja esa pantalla abierta.
+2. En el equipo emisor, agrega los productos al carrito. En **☰ → Mi carrito**, pulsa **Enviar por Bluetooth** y selecciona el receptor cuando termine la búsqueda.
+3. En el receptor, pulsa **Ver mi carrito**. Los productos se agregan automáticamente y las cantidades se suman si el producto ya estaba en el carrito. El emisor muestra la confirmación cuando la lista completa se agrega.
+
+Para comprobar el flujo sin internet, apaga Wi-Fi y los datos móviles mientras mantienes Bluetooth encendido. El guardado del carrito y su sincronización con el servidor siguen disponibles como acciones independientes. La pantalla receptora conserva los últimos pedidos mientras la app está abierta.
+
+Para compilar esta versión, ejecuta en la raíz `npm ci`, `npm run build`, `npx cap sync android` y `npx cap open android`. La carpeta `android/` ya forma parte del repositorio.
+
+### APK de prueba y compatibilidad en Android
+
+El APK **Colmado Cerca BLE Prueba** se instala como una app independiente. Para generarlo desde Android, sincroniza Capacitor y ejecuta `.\gradlew.bat :app:assembleDebug -PcolmadoBlePrueba` en la carpeta `android/`.
+
+- Android 12 y posteriores usan el permiso **Dispositivos cercanos**. En Android 7 a 11, el dispositivo emisor necesita permiso y servicios de ubicación activos para descubrir al receptor.
+- El catálogo y el carrito siguen disponibles sin hardware BLE. Para la prueba por radio, ambos equipos deben admitir BLE y el receptor debe poder anunciarse.
+- El mínimo de instalación es Android 7 (API 24). Para la práctica, usa Android 12 o posterior y actualiza Android System WebView.
