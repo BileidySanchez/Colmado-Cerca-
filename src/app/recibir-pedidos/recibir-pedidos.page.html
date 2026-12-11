@@ -1,0 +1,42 @@
+<app-cabecera></app-cabecera>
+<ion-content>
+  <section class="contenedor-recepcion">
+    <h1>Recibir pedidos</h1>
+    <p>Mantén esta pantalla abierta mientras el otro dispositivo envía el pedido desde su carrito.</p>
+
+    <ion-button expand="block" [disabled]="ocupado()" (click)="cambiarRecepcion()">
+      {{ receptorActivo() ? 'Detener recepción' : 'Activar recepción' }}
+    </ion-button>
+    <p class="estado" role="status">
+      @if (aviso()) { {{ aviso() }} } @else if (receptorActivo()) { Bluetooth listo para recibir pedidos. } @else if
+      (ocupado()) { Preparando Bluetooth… }
+    </p>
+
+    @if (avisoCarrito()) {
+    <p role="status">{{ avisoCarrito() }}</p>
+    } @if (pedidos().length) {
+    <p role="status">Los productos de los pedidos recibidos se agregaron a tu carrito.</p>
+    <ion-button fill="outline" routerLink="/carrito">Ver mi carrito</ion-button>
+    } @for (pedido of pedidos(); track pedido.id) {
+    <ion-card>
+      <ion-card-header>
+        <ion-card-title>Pedido recibido</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <ul>
+          @for (producto of pedido.productos; track producto.id) {
+          <li>
+            <strong>{{ producto.nombre }}</strong>
+            <span>
+              {{ producto.cantidad }} {{ producto.unidad }} · RD$ {{ (producto.precio * producto.cantidad).toFixed(2) }}
+            </span>
+          </li>
+          }
+        </ul>
+        <p>Envío: RD$ {{ pedido.envio.toFixed(2) }}</p>
+        <p><strong>Total: RD$ {{ pedido.total.toFixed(2) }}</strong></p>
+      </ion-card-content>
+    </ion-card>
+    }
+  </section>
+</ion-content>
