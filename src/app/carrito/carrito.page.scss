@@ -167,3 +167,15 @@ ion-item-options {
 .ayuda-gesto { color: #4c6053; font-size: 14px; }
 .aviso:not(:empty) { margin-bottom: 12px; padding: 10px 12px; border-radius: 8px; color: #1d4b33; background: #e3f0e5; font-size: 14px; }
 ion-item-sliding { border-radius: 10px; }
+
+.bluetooth-button {
+  background: #174a38;
+
+  &:disabled {
+    opacity: .65;
+  }
+}
+
+[aria-label='Compartir por Bluetooth'] .aviso:not(:empty) {
+  margin: 10px 0 0;
+}

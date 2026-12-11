@@ -1,5 +1,7 @@
 import { Injectable, signal } from '@angular/core';
 
+import catalogo from '../../assets/catalogo.json';
+
 export interface Producto {
   id: number;
   nombre: string;
@@ -16,6 +18,8 @@ export interface ProductoCarrito {
   cantidad: number;
 }
 
+const catalogoPorId = new Map(catalogo.map((producto) => [producto.id, producto]));
+
 @Injectable({ providedIn: 'root' })
 export class CarritoService {
   private readonly items = signal<ProductoCarrito[]>([]);
@@ -31,6 +35,26 @@ export class CarritoService {
     } else {
       this.items.update((items) => [...items, { producto, cantidad }]);
     }
+  }
+
+  agregarPedidoBluetooth(lineas: { id: number; unidad: string; cantidad: number }[]): boolean {
+    const productosRecibidos: ProductoCarrito[] = [];
+    for (const { id, unidad, cantidad } of lineas) {
+      const ficha = catalogoPorId.get(id);
+      if (!ficha || ficha.unidad !== unidad) return false;
+      productosRecibidos.push({ producto: { ...ficha, cantidadSeleccionada: ficha.paso }, cantidad });
+    }
+
+    this.items.update((items) => {
+      const porId = new Map(items.map((item) => [item.producto.id, item]));
+      for (const item of productosRecibidos) {
+        const id = item.producto.id;
+        const anterior = porId.get(id);
+        porId.set(id, anterior ? { ...anterior, cantidad: anterior.cantidad + item.cantidad } : item);
+      }
+      return [...porId.values()];
+    });
+    return true;
   }
 
   quitar(id: number): void {

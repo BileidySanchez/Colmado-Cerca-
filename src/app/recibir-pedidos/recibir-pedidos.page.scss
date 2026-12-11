@@ -1,0 +1,36 @@
+.contenedor-recepcion {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 20px 18px 32px;
+}
+
+h1 {
+  margin-top: 0;
+  font-size: 25px;
+  font-weight: 700;
+}
+
+ion-button {
+  --background: #174a38;
+  --color: #fff;
+}
+
+.estado {
+  min-height: 1.2em;
+}
+
+ion-card {
+  margin-inline: 0;
+}
+
+ul {
+  padding-inline-start: 1.1rem;
+}
+
+li {
+  margin-bottom: 8px;
+
+  span {
+    display: block;
+  }
+}

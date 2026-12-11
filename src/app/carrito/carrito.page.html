@@ -70,6 +70,31 @@
 
     <button class="checkout-button" (click)="guardarPedido()">Guardar pedido</button>
 
+    <section aria-label="Compartir por Bluetooth">
+      <button
+        type="button"
+        class="checkout-button bluetooth-button"
+        (click)="buscarReceptoresBluetooth()"
+        [disabled]="ocupandoBluetooth()"
+      >
+        Enviar por Bluetooth
+      </button>
+      <p class="aviso" role="status">{{ avisoBluetooth() }}</p>
+      @if (receptoresBluetooth().length) {
+        <ion-list aria-label="Receptores encontrados">
+          @for (receptor of receptoresBluetooth(); track receptor.deviceId) {
+            <ion-item
+              [button]="true"
+              [disabled]="ocupandoBluetooth()"
+              (click)="enviarPedidoBluetooth(receptor)"
+            >
+              <ion-label>{{ nombreReceptor(receptor) }}</ion-label>
+            </ion-item>
+          }
+        </ion-list>
+      }
+    </section>
+
     } @else {
 
     <div class="empty-cart">
