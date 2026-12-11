@@ -14,6 +14,10 @@ export const routes: Routes = [
     loadComponent: () => import('./carrito/carrito.page').then((m) => m.CarritoPage),
   },
   {
+    path: 'recibir-pedidos',
+    loadComponent: () => import('./recibir-pedidos/recibir-pedidos.page').then((m) => m.RecibirPedidosPage),
+  },
+  {
     path: '',
     redirectTo: 'home',
     pathMatch: 'full',

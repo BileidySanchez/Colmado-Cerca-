@@ -1,6 +1,6 @@
 
-import { Component, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
   IonApp,
@@ -15,6 +15,7 @@ import {
 } from '@ionic/angular';
 import {
   basketOutline,
+  bluetoothOutline,
   cartOutline,
   homeOutline,
   storefrontOutline
@@ -54,6 +55,7 @@ export class AppComponent {
     { titulo: 'Inicio', ruta: '/home', icono: homeOutline },
     { titulo: 'Catálogo', ruta: '/catalogo', icono: basketOutline },
     { titulo: 'Mi carrito', ruta: '/carrito', icono: cartOutline },
+    { titulo: 'Recibir pedidos', ruta: '/recibir-pedidos', icono: bluetoothOutline },
   ];
 
   constructor() {
