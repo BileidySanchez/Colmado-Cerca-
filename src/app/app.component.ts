@@ -1,6 +1,5 @@
-
-import { Component, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
   IonApp,
@@ -13,12 +12,7 @@ import {
   IonRouterOutlet,
   IonSplitPane,
 } from '@ionic/angular';
-import {
-  basketOutline,
-  cartOutline,
-  homeOutline,
-  storefrontOutline
-} from 'ionicons/icons';
+import { basketOutline, cartOutline, homeOutline, locationOutline, storefrontOutline } from 'ionicons/icons';
 
 import { NetworkService } from './services/network.service';
 import { SyncService } from './services/sync.service';
@@ -54,6 +48,7 @@ export class AppComponent {
     { titulo: 'Inicio', ruta: '/home', icono: homeOutline },
     { titulo: 'Catálogo', ruta: '/catalogo', icono: basketOutline },
     { titulo: 'Mi carrito', ruta: '/carrito', icono: cartOutline },
+    { titulo: 'Mi ubicación', ruta: '/ubicacion', icono: locationOutline },
   ];
 
   constructor() {
