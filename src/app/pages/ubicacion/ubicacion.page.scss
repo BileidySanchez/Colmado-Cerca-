@@ -1,0 +1,120 @@
+
+ion-content {
+  --background: #f8f8f8;
+}
+
+.location-container {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: 20px 4px;
+}
+
+.intro {
+  margin-bottom: 24px;
+
+  h1 {
+    font-size: 25px;
+    font-weight: 700;
+    color: #222;
+    margin-bottom: 8px;
+  }
+
+  p {
+    font-size: 14px;
+    color: #777;
+    line-height: 1.5;
+  }
+}
+
+ion-card {
+  margin: 0;
+  border-radius: 12px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+}
+
+ion-card-content {
+  padding: 20px;
+}
+
+.status {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #eee;
+  font-size: 13px;
+
+  span {
+    color: #777;
+  }
+
+  strong {
+    color: #333;
+  }
+}
+
+.coordinate {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 17px 0;
+  border-bottom: 1px solid #eee;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  span {
+    color: #888;
+    font-size: 12px;
+  }
+
+  strong {
+    color: #222;
+    font-size: 20px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+}
+
+.action {
+  margin-top: 22px;
+
+  ion-button {
+    --background: #292929;
+    --background-activated: #444;
+    --border-radius: 8px;
+    --box-shadow: none;
+    height: 48px;
+    font-weight: 600;
+    text-transform: none;
+  }
+
+  ion-spinner {
+    margin-right: 10px;
+  }
+}
+
+.error-message {
+  margin-top: 18px;
+  padding: 15px;
+  border-radius: 8px;
+  background: #fff0f0;
+  color: #a32d2d;
+
+  p {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+}
+
+.help-text {
+  margin-top: 22px;
+  text-align: center;
+
+  p {
+    font-size: 12px;
+    line-height: 1.6;
+    color: #888;
+  }
+}

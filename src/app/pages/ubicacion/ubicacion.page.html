@@ -1,0 +1,81 @@
+
+<ion-header>
+  <ion-toolbar>
+    <ion-title>Mi ubicación</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  <div class="location-container">
+
+    <div class="intro">
+      <h1>Mi ubicación</h1>
+      <p>
+        Consulta tu posición actual utilizando el GPS de tu dispositivo.
+      </p>
+    </div>
+
+    <ion-card>
+      <ion-card-content>
+
+        <div class="status">
+          <span>Estado de ubicación</span>
+          <strong>{{ estado }}</strong>
+        </div>
+
+        <div class="coordinate">
+          <span>Latitud</span>
+          <strong>
+            {{ latitud !== null ? (latitud | number:'1.6-6') : '--' }}
+          </strong>
+        </div>
+
+        <div class="coordinate">
+          <span>Longitud</span>
+          <strong>
+            {{ longitud !== null ? (longitud | number:'1.6-6') : '--' }}
+          </strong>
+        </div>
+
+        <div class="coordinate">
+          <span>Precisión del GPS</span>
+          <strong>
+            {{ precision !== null ? (precision | number:'1.1-1') + ' metros' : '--' }}
+          </strong>
+        </div>
+
+      </ion-card-content>
+    </ion-card>
+
+    <div class="action">
+      <ion-button
+        expand="block"
+        (click)="obtenerUbicacion()"
+        [disabled]="cargando">
+
+        <ion-spinner
+          *ngIf="cargando"
+          name="crescent">
+        </ion-spinner>
+
+        {{ cargando ? 'Consultando GPS...' : 'Obtener mi ubicación' }}
+
+      </ion-button>
+    </div>
+
+    <div class="error-message" *ngIf="error">
+      <strong>No se pudo obtener la ubicación</strong>
+      <p>{{ error }}</p>
+    </div>
+
+    <div class="help-text">
+      <p>
+        Para obtener resultados más precisos, activa el GPS
+        y permite el acceso a la ubicación.
+      </p>
+    </div>
+
+  </div>
+
+</ion-content>
