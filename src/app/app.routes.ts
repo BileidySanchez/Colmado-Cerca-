@@ -2,6 +2,10 @@ import type { Routes } from '@angular/router';
 
 export const routes: Routes = [
   {
+    path: 'motion',
+    loadComponent: () => import('./motion/motion.page').then((m) => m.MotionPage),
+  },
+  {
     path: 'home',
     loadComponent: () => import('./home/home.page').then((m) => m.HomePage),
   },
