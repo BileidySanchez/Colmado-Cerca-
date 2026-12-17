@@ -51,3 +51,7 @@ npm test
 ```
 
 Las pruebas de Playwright recorren la aplicación desde **Continuar como invitado** y reproducen los gestos con entradas táctiles de Chromium. Las pruebas unitarias comprueban también que una actualización fallida cierre el indicador y conserve el catálogo. [Pruebas de los gestos](e2e/app.spec.ts)
+
+## Sensor Motion
+
+La opción **Sensor Motion** del menú abre el acelerómetro con valores X/Y/Z y un contador de sacudidas. Consulta la [implementación y el guion de presentación](docs/MOTION.md), los [resultados de validación](docs/MOTION-VALIDACION.md) y el [borrador local del PR](docs/PR-MOTION.md).
