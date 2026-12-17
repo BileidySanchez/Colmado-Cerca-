@@ -1,0 +1,37 @@
+<app-cabecera />
+<ion-content>
+  <main>
+    <p class="eyebrow">SENSORES · MOTION</p>
+    <h1>Acelerómetro</h1>
+    <p>Mueve el teléfono para observar la aceleración en sus tres ejes.</p>
+    <p role="status">{{ estado() }}</p>
+    <div class="acciones">
+      <button type="button" (click)="iniciar()" [disabled]="activo() || iniciando()">Activar sensor</button>
+      <button type="button" (click)="detener()" [disabled]="!activo() && !iniciando()">Detener</button>
+    </div>
+    <section class="ejes" aria-label="Aceleración en metros por segundo al cuadrado">
+      <article>
+        <h2>X</h2>
+        <strong>{{ lectura() ? (lectura()!.x | number: '1.2-2') : '—' }}</strong><span>m/s² · lateral</span>
+      </article>
+      <article>
+        <h2>Y</h2>
+        <strong>{{ lectura() ? (lectura()!.y | number: '1.2-2') : '—' }}</strong><span>m/s² · longitudinal</span>
+      </article>
+      <article>
+        <h2>Z</h2>
+        <strong>{{ lectura() ? (lectura()!.z | number: '1.2-2') : '—' }}</strong><span>m/s² · perpendicular</span>
+      </article>
+    </section>
+    <p>Las lecturas incluyen la gravedad: en reposo, la magnitud suele aproximarse a 9,81 m/s².</p>
+    <section class="shake">
+      <h2>Detección de sacudidas</h2>
+      <p>Mueve el teléfono con firmeza y mantén un buen agarre. Esta demostración solo cuenta sacudidas.</p>
+      <p role="status">Sacudidas detectadas: <strong>{{ sacudidas() }}</strong></p>
+      <button type="button" (click)="sacudidas.set(0)">Reiniciar contador</button>
+    </section>
+    <p>
+      Usa un teléfono compatible y permite el acceso al movimiento. En computadora puede no haber datos disponibles.
+    </p>
+  </main>
+</ion-content>

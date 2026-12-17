@@ -14,6 +14,7 @@ import {
   IonSplitPane,
 } from '@ionic/angular';
 import {
+  pulseOutline,
   basketOutline,
   cartOutline,
   homeOutline,
@@ -51,6 +52,7 @@ export class AppComponent {
   readonly tienda = storefrontOutline;
 
   readonly enlaces = [
+    { titulo: 'Sensor Motion', ruta: '/motion', icono: pulseOutline },
     { titulo: 'Inicio', ruta: '/home', icono: homeOutline },
     { titulo: 'Catálogo', ruta: '/catalogo', icono: basketOutline },
     { titulo: 'Mi carrito', ruta: '/carrito', icono: cartOutline },
